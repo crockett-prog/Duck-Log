@@ -101,8 +101,8 @@
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdXcHVIlllNveZIPfh30S9z1gSqZz4OLiFhE9gn3hPs4ksJIg/formResponse';
 const E = {                       // Google Form entry IDs
   total: 1407783588, where: 1556688315, who: 1340533914, when: 640813737,
-  // weather + date questions (fill in after adding them to the form; null = not sent)
-  date: null, temp: null, windDir: null, wind: null, gust: null, pressure: null, clouds: null, wxNotes: null
+  // hunt date + weather questions
+  date: 1369656980, temp: 555274008, windDir: 1847136143, wind: 617773147, gust: 1908356451, pressure: 409279857, clouds: 79841490, wxNotes: 185805476
 };
 const SPECIES = [                  // label shown, form entry ID
   ['Mallard',   1078481770], ['Teal',      841335666],  ['Gadwall',  1042586828],
@@ -321,7 +321,8 @@ $('submit').addEventListener('click', async () => {
     if (name){ add(E.who, '__other_option__'); p.append(`entry.${E.who}.other_option_response`, name); }
   });
   SPECIES.forEach(([n, id]) => add(id, counts[n]));
-  add(E.date, $('date').value);
+  const [yy, mm, dd] = $('date').value.split('-');
+  if (E.date && yy){ p.append(`entry.${E.date}_year`, yy); p.append(`entry.${E.date}_month`, +mm); p.append(`entry.${E.date}_day`, +dd); }
   const v = wxValues();
   if (v){ add(E.temp, v.temp); add(E.windDir, v.windDir); add(E.wind, v.wind); add(E.gust, v.gust);
           add(E.pressure, v.pressure); add(E.clouds, v.clouds); add(E.wxNotes, v.notes); }
