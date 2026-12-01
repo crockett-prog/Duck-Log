@@ -258,7 +258,13 @@ async function loadWeather(){
   try { st = await fromStation(date, h0, h1); } catch (e) { console.warn(e); }
   try { om = await openMeteo(date, h0, h1); } catch (e) { console.warn(e); }
   if (seq !== wxSeq) return;
-  wx = st ? {...st, clouds: om?.clouds ?? null} : om;
+  // trust the station only if it covers at least half the window; fill any gaps from Open-Meteo
+  const need = Math.ceil((h1 - h0) / 2);
+  if (st && st.hours >= need){
+    wx = {...st, clouds: om?.clouds ?? null};
+    if (om) for (const k of ['temp','lo','hi','wind','gust','dir','hum','pres','presDelta','yTemp'])
+      if (wx[k] == null || (Number.isNaN(wx[k]))) wx[k] = om[k];
+  } else wx = om || st;
   renderWeather(h0, h1);
 }
 function trend(d){ return d == null ? '' : d > 0.03 ? 'rising' : d < -0.03 ? 'falling' : 'steady'; }
